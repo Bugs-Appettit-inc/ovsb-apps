@@ -1,0 +1,288 @@
+# ovsb-apps — pacotes do OvsbOS (fonte da verdade)
+#
+# Um item por pacote. `tools/build.py` lê este arquivo e gera:
+#   packages/<nome>-<versao>.orra   (formato .orra do item 22)
+#   INDEX                            (índice do `pkg`, formato do item 22)
+#   index.json                       (mesmos dados + status, p/ o site)
+#   site/index.html                  (site estático, gerado)
+#
+# REGRA DE HONESTIDADE (não negociar): status "funcionando" só com
+# prova de teste no sistema, citada em proof_ovsb. Sem prova, é
+# "nao-testado", "sem-prova" ou "parcial". O TipOS é "nao-testado" em
+# tudo até alguém testar de verdade lá.
+#
+# Status possíveis (ovsb / tipos):
+#   funcionando  — testado e funcionando no sistema (proof obrigatório)
+#   parcial      — parte provada, parte não; ou prova contestada depois
+#   bloqueado    — porte pronto mas travado num bloqueador (proof = o quê)
+#   sem-prova    — empacotado, mas nunca rodou no sistema
+#   nao-testado  — sem teste no sistema
+#
+# Versões: apps próprios do OVSB usam a versão do sistema (0.1.4);
+# binários vendored usam a versão upstream (st 0.9.2, bash 5.2.37...).
+#
+# `files`: cópias dos binários/dados. `src` é caminho no host (só
+# leitura — o build NUNCA apaga nem move o original); `dst` é o
+# caminho relativo a /home dentro do pacote. `srcdir`/`dstdir`
+# copiam um diretório inteiro (útil p/ dados do Geany e páginas man).
+#
+# Fonte dos status: docs/loja-apps-inventario.md (pesquisa, 2026-12-13).
+# Para corrigir um status: edita aqui, roda `python3 tools/build.py`
+# e commita. Não marca "funcionando" sem citar a prova.
+
+repo_name: ovsb-apps
+repo_url_pages: https://bugs-appettit-inc.github.io/ovsb-apps/
+pkg_repo_http: http://10.0.2.2:18081/repo/
+
+packages:
+  # --- Prontos (15, com prova no QEMU) ---
+  - name: ola
+    version: "1.0"
+    desc: "Programa de exemplo do gerenciador — imprime uma saudação e lê o arquivo de dados do pacote."
+    category: exemplo
+    status_ovsb: funcionando
+    proof_ovsb: "pkgtest 8/8 no QEMU + persistência Boot B (tests/dbg-pkg.py)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/ola-pkg", dst: "bin/ola", mode: "0755" }
+      - { text: "Ola do pacote ola 1.0\n", dst: "share/ola.txt" }
+
+  - name: pkg
+    version: 0.1.4
+    desc: "Gerenciador de pacotes do OvsbOS — install, remove, list, search, files, repo."
+    category: sistema
+    status_ovsb: funcionando
+    proof_ovsb: "pkgtest 8/8 no QEMU (install local + por nome, list, remove, reinstall) + Boot B (tests/dbg-pkg.py)"
+    status_tipos: nao-testado
+    notes: "Limites honestos: sem dependências transitivas, sem checksum/assinatura, sem upgrade, só HTTP."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/pkg", dst: "bin/pkg", mode: "0755" }
+
+  - name: curl
+    version: 0.1.4
+    desc: "Cliente HTTP — baixa arquivos por HTTP (é o que o pkg usa por dentro)."
+    category: internet
+    status_ovsb: funcionando
+    proof_ovsb: "Passo 1 do pkgtest no QEMU (baixa 40.960 B, HTTP 200) + nettest/dnstest"
+    status_tipos: nao-testado
+    notes: "Sem HTTPS, sem redirect, sem chunked."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/curl", dst: "bin/curl", mode: "0755" }
+
+  - name: st
+    version: 0.9.2
+    desc: "Terminal gráfico do desktop (suckless st 0.9.2) — o terminal do OvsbOS."
+    category: terminal
+    status_ovsb: funcionando
+    proof_ovsb: "Terminal do desktop em todos os harnesses; digitação validada (ex.: dbg-input.py, echo hi no st)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/st", dst: "bin/st", mode: "0755" }
+
+  - name: fm
+    version: 0.1.4
+    desc: "Gerenciador de arquivos gráfico — navega pastas e mostra tamanhos no desktop."
+    category: desktop
+    status_ovsb: funcionando
+    proof_ovsb: "dbg-apps.py Boot A no QEMU, 2026-12-07 (lista /bin, navega e volta; prints -A-fm-*.png)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/fm", dst: "bin/fm", mode: "0755" }
+
+  - name: imgview
+    version: 0.1.4
+    desc: "Visualizador de imagens — abre PNG, inverte cores e salva BMP."
+    category: desktop
+    status_ovsb: funcionando
+    proof_ovsb: "dbg-apps.py Boot A no QEMU, 2026-12-07 (abre /wallpaper.png, inverte, salva BMP conferido no host via debugfs)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/imgview", dst: "bin/imgview", mode: "0755" }
+
+  - name: vidplay
+    version: 0.1.4
+    desc: "Tocador de vídeo ORRV com áudio."
+    category: multimidia
+    status_ovsb: funcionando
+    proof_ovsb: "dbg-apps.py Boot A no QEMU, 2026-12-07 (toca /video/test.ovv + /video/test.wav, frames mudam no fb e áudio no WAV do host)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/vidplay", dst: "bin/vidplay", mode: "0755" }
+
+  - name: wavplay
+    version: 0.1.4
+    desc: "Tocador de áudio WAV pelo daemon de áudio (audiod)."
+    category: multimidia
+    status_ovsb: funcionando
+    proof_ovsb: "dbg-apps.py Boot A no QEMU, 2026-12-07 (melodia 44,1 kHz com resample p/ 48 kHz; prints -A-wav*.png)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/wavplay", dst: "bin/wavplay", mode: "0755" }
+
+  - name: web
+    version: 0.1.4
+    desc: "Navegador de texto — abre páginas HTTP simples e segue links com as teclas 1-9."
+    category: internet
+    status_ovsb: funcionando
+    proof_ovsb: "dbg-apps.py Boot A no QEMU, 2026-12-07 (busca http://orra.test:18081/, segue o link [1] p/ /pagina2)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/web", dst: "bin/web", mode: "0755" }
+
+  - name: gb
+    version: 0.1.4
+    desc: "Emulador Game Boy (Peanut-GB, DMG) — gb em tela cheia no fb, gbx em janela X. Inclui a ROM de teste dmg-acid2."
+    category: jogos
+    status_ovsb: funcionando
+    proof_ovsb: "tests/dbg-gbgx.py v5 no QEMU, 2026-12-08 (gb roda no fb com o rosto do dmg-acid2.gb; gbx quando o display está reivindicado pelo X)"
+    status_tipos: nao-testado
+    notes: "Validado só com a ROM de teste dmg-acid2.gb; jogo completo (ex.: Tobu) não foi validado."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/gb", dst: "bin/gb", mode: "0755" }
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/gbx", dst: "bin/gbx", mode: "0755" }
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/dmg-acid2.gb", dst: "share/gb/dmg-acid2.gb" }
+
+  - name: bash
+    version: 5.2.37
+    desc: "Shell GNU (vendored, musl estático) — para scripts e uso com -c."
+    category: terminal
+    status_ovsb: funcionando
+    proof_ovsb: "toolstest 39/39 no QEMU (dbg-tools.py, 2026-12-07): bash -c e --version OK"
+    status_tipos: nao-testado
+    notes: "O shell interativo do sistema continua sendo o shell próprio (ovsb#), não o bash."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/bash", dst: "bin/bash", mode: "0755" }
+
+  - name: busybox
+    version: 1.35.0
+    desc: "Applets Unix + sh (ash) — ls, cp, tar, cat, uname e mais."
+    category: terminal
+    status_ovsb: funcionando
+    proof_ovsb: "Validado 2026-12-03 (busybox, echo, ls /, ls /bin, cat, pwd, uname -a, sh -c, todos exit 0) e em uso contínuo desde então"
+    status_tipos: nao-testado
+    notes: "O pkg não instala symlinks (o extrator pula links): os applets rodam como `busybox <applet>`."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/busybox", dst: "bin/busybox", mode: "0755" }
+
+  - name: coreutils
+    version: "9.5"
+    desc: "Comandos Unix single-binary — ls, echo, seq, id, df, cp, stat, touch, ln e mais."
+    category: terminal
+    status_ovsb: funcionando
+    proof_ovsb: "toolstest 39/39 no QEMU (dbg-tools.py, 2026-12-07)"
+    status_tipos: nao-testado
+    notes: "Nem todos os flags exóticos foram testados; `df` sem args mostra `none` p/ `/`. O dispatch por argv0 não funciona instalado (o pkg não instala symlinks)."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/coreutils", dst: "bin/coreutils", mode: "0755" }
+
+  - name: mixer
+    version: 0.1.4
+    desc: "Controle de volume do daemon de áudio — volume, mudo e lista de clientes."
+    category: multimidia
+    status_ovsb: funcionando
+    proof_ovsb: "dbg-audio.py no QEMU (mixer CTLs PASS + CLI no st: volume=100, mute=0)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/mixer", dst: "bin/mixer", mode: "0755" }
+
+  - name: display-set
+    version: 0.1.4
+    desc: "CLI de resolução — lista modos, mostra o atual e aplica um novo."
+    category: sistema
+    status_ovsb: funcionando
+    proof_ovsb: "dbg-resolution.py 35/35 no QEMU (aplica o modo via xstart, grava a cópia de sistema, reinicia o desktop)"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/display-set", dst: "bin/display-set", mode: "0755" }
+
+  # --- Parciais (6, NÃO marcar como funcionando) ---
+  - name: nano
+    version: "8.4"
+    desc: "Editor de texto de terminal."
+    category: terminal
+    status_ovsb: parcial
+    proof_ovsb: "PARCIAL: só --version validado no harness (toolstest); o editor interativo não foi testado"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/nano", dst: "bin/nano", mode: "0755" }
+
+  - name: git
+    version: 2.48.1
+    desc: "Controle de versão — só operações locais validadas."
+    category: terminal
+    status_ovsb: parcial
+    proof_ovsb: "PARCIAL: init/add/commit/log/status/config validados (toolstest 39/39); clone/fetch/push (rede) NÃO validados"
+    status_tipos: nao-testado
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/git", dst: "bin/git", mode: "0755" }
+
+  - name: man
+    version: 0.1.4
+    desc: "Páginas de manual — só as páginas vendored existem."
+    category: terminal
+    status_ovsb: parcial
+    proof_ovsb: "PARCIAL: man ls/git-add/fm validados no toolstest; só existem as páginas vendored em man/"
+    status_tipos: nao-testado
+    notes: "Ressalva de empacotamento: o binário lê o caminho fixo /usr/share/man/man1 (initramfs) — as páginas instaladas em /home/share/man/man1 não são lidas até o man ganhar opção de caminho."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/man.elf", dst: "bin/man", mode: "0755" }
+      - { srcdir: "/home/hatch/workspace/ovsbk-orra/userland/man", dstdir: "share/man/man1" }
+
+  - name: display-settings
+    version: 0.1.4
+    desc: "Janela X de configuração do display (item 39)."
+    category: sistema
+    status_ovsb: parcial
+    proof_ovsb: "PARCIAL: displaytest headless PASS 8/8 + dbg-resolution.py 35/35; a janela em si só foi validada em fumaça no Xvfb do host (480x430, 7 modos)"
+    status_tipos: nao-testado
+    notes: "O D-Bus Set em sessão logada ficou pendente do fix do login."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/display-settings", dst: "bin/display-settings", mode: "0755" }
+
+  - name: audiod
+    version: 0.1.4
+    desc: "Daemon de áudio (mixer PCM) — infraestrutura; os apps são mixer e wavplay."
+    category: sistema
+    status_ovsb: parcial
+    proof_ovsb: "PARCIAL/CONTESTADO: control-plane provado (AUDIOTEST PASS mix/vol/clientvol/mute, dbg-audio.py); data-plane contestado — revalidação 2026-12-09 achou o mix como ruído sem tom e tons únicos fracos (causa não isolada)"
+    status_tipos: nao-testado
+    notes: "Não declarar o áudio 'ok' até revalidar (follow-up: re-rodar no Gentoo com KVM)."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/audiod", dst: "bin/audiod", mode: "0755" }
+
+  - name: tmux
+    version: 3.5a
+    desc: "Multiplexador de terminal — várias sessões e painéis num terminal só."
+    category: terminal
+    status_ovsb: parcial
+    proof_ovsb: "CONTESTADO — revalidar: 2026-12-07 new-session -d/ls/kill-server validados (toolstest 39/39); 2026-12-10 a regressão reproduziu hang do tmux 2x, determinístico (~1506 s e ~1508 s)"
+    status_tipos: nao-testado
+    notes: "Attach interativo (teclado no pane) nunca foi validado."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/tmux", dst: "bin/tmux", mode: "0755" }
+
+  # --- Bloqueado (1) ---
+  - name: geany
+    version: 2.1.0
+    desc: "Editor de texto gráfico (GTK3 + Scintilla) — EM PORTE, bloqueado, sem boot provado."
+    category: desktop
+    status_ovsb: bloqueado
+    proof_ovsb: "BLOQUEADO: porte pronto e validado no host (Xvfb :99, geany 2.1 abre a janela). O fix do kernel (is_kernel_pd_index até PD(kernel_end-1) + dyn_slot_alloc + vaddr_ok) já está no working tree, NÃO commitado — mas não há boot provado com o Geany após o fix. Próximo passo: rodar tests/dbg-geany.py"
+    status_tipos: nao-testado
+    notes: "Pacote incompleto p/ rodar: os dados vão p/ /home/share/geany, mas o binário (prefix /usr) procura em /usr/share/geany. Falta decidir: fix do kernel ou binário no ext2 + dados no initramfs. VTE desligado por desenho (sem terminal embutido)."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/geany", dst: "bin/geany", mode: "0755" }
+      - { srcdir: "/home/hatch/workspace/ovsbk-orra/userland/geany-data", dstdir: "share/geany", exclude: ["icons"] }
+      - { srcdir: "/home/hatch/workspace/ovsbk-orra/userland/geany-data/icons", dstdir: "share/icons" }
+
+  # --- Sem prova (1) ---
+  - name: surf
+    version: "0.1"
+    desc: "Navegador gráfico (WebKitGTK 2.46.6) — SEM PROVA: nunca abriu janela nem carregou site."
+    category: internet
+    status_ovsb: sem-prova
+    proof_ovsb: "SEM PROVA: o binário executa (7 threads, ~166 MB RSS) mas trava no launch do WebProcess (WTF::RunLoop::create → BinarySemaphore::wait(), 2026-12-10, 2º travamento caracterizado). Nunca abriu janela nem carregou site."
+    status_tipos: nao-testado
+    notes: "Pacote incompleto p/ rodar: só o binário surf; os processos auxiliares WebKitWebProcess/WebKitNetworkProcess (225 MB + 231 MB, na cópia webkit-kit) não cabem no limite de 256 MiB por arquivo do pkg nem no limite de 100 MB do GitHub. O .orra deste pacote (215 MB) também passa do limite do GitHub — ver DEPLOY.md (Git LFS). Sem HTTPS (item 40 [~])."
+    files:
+      - { src: "/home/hatch/workspace/ovsbk-orra/userland/build/surf", dst: "bin/surf", mode: "0755" }

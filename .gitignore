@@ -1,0 +1,5 @@
+# surf-0.1.orra tem 215 MB — acima do limite de 100 MB por arquivo
+# do GitHub. Não entra no git até resolver com Git LFS ou hospedagem
+# externa (ver DEPLOY.md). O arquivo continua no disco, servível por
+# HTTP local para testes.
+packages/surf-*.orra

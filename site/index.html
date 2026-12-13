@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja de Apps — OvsbOS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="28" r="20" fill="#c0392b"/><line x1="26" y1="10" x2="26" y2="46" stroke="#1d2b3a" stroke-width="2"/><circle cx="18" cy="22" r="3" fill="#1d2b3a"/><circle cx="34" cy="22" r="3" fill="#1d2b3a"/><circle cx="18" cy="36" r="3" fill="#1d2b3a"/><circle cx="34" cy="36" r="3" fill="#1d2b3a"/><circle cx="26" cy="10" r="6" fill="#1d2b3a"/></svg></span>
+    <div>
+      <h1>OvsbOS <span>· Loja de Apps</span></h1>
+      <p class="tagline">Os apps portados para o OvsbOS, instaláveis de dentro do sistema.</p>
+    </div>
+  </div>
+  <p class="count">23 pacotes na primeira versão</p>
+</header>
+
+<main>
+  <section class="howto">
+    <h2>Como instalar (de dentro do OvsbOS)</h2>
+    <p>O gerenciador é o <code>pkg</code> (item 22 do OvsbOS). Ele só fala HTTP — sem HTTPS no sistema ainda. Para instalar, sirva este repositório por HTTP no PC host e aponte o <code>pkg</code> para ele:</p>
+    <pre><code># no PC host, dentro da pasta do repositório:
+python3 -m http.server 18081
+
+# dentro do OvsbOS, no terminal:
+pkg repo http://10.0.2.2:18081/
+pkg search nome-do-app
+pkg install nome-do-app</code></pre>
+    <p>Também dá para instalar um pacote direto por URL ou arquivo: <code>pkg install http://10.0.2.2:18081/st-0.9.2.orra</code>. Desinstalar: <code>pkg remove nome-do-app</code>. Ver instalados: <code>pkg list</code>.</p>
+  </section>
+
+  <section class="honesty">
+    <h2>Regra de honestidade</h2>
+    <p>Nenhum app aqui é marcado como “funcionando” sem teste. <strong>“Testado · funcionando”</strong> só aparece quando o app rodou de verdade no sistema indicado, com a prova ao lado. <strong>“Parcial”</strong> é parte provada e parte não — ou prova antiga contestada por uma regressão depois; a ressalva está escrita no cartão. Sem prova, o status é <strong>“sem prova”</strong> ou <strong>“não testado”</strong> — e <strong>“bloqueado”</strong> quando o porte está pronto mas travado em algo concreto. O TipOS está como “não testado” em tudo até alguém testar de verdade lá.</p>
+  </section>
+
+  <section class="apps">
+    <h2>Apps</h2>
+    <div class="grid">
+    <article class="card status-parcial">
+      <h2>audiod <span class="ver">0.1.4</span></h2>
+      <p class="desc">Daemon de áudio (mixer PCM) — infraestrutura; os apps são mixer e wavplay.</p>
+      <p class="meta">sistema · audiod-0.1.4.orra · 0.1 MB</p>
+      <p class="install"><code>pkg install audiod</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-parcial">parcial · ver ressalva</span><br><span class="proof">PARCIAL/CONTESTADO: control-plane provado (AUDIOTEST PASS mix/vol/clientvol/mute, dbg-audio.py); data-plane contestado — revalidação 2026-12-09 achou o mix como ruído sem tom e tons únicos fracos (causa não isolada)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Não declarar o áudio 'ok' até revalidar (follow-up: re-rodar no Gentoo com KVM).</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>bash <span class="ver">5.2.37</span></h2>
+      <p class="desc">Shell GNU (vendored, musl estático) — para scripts e uso com -c.</p>
+      <p class="meta">terminal · bash-5.2.37.orra · 1.2 MB</p>
+      <p class="install"><code>pkg install bash</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">toolstest 39/39 no QEMU (dbg-tools.py, 2026-12-07): bash -c e --version OK</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">O shell interativo do sistema continua sendo o shell próprio (ovsb#), não o bash.</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>busybox <span class="ver">1.35.0</span></h2>
+      <p class="desc">Applets Unix + sh (ash) — ls, cp, tar, cat, uname e mais.</p>
+      <p class="meta">terminal · busybox-1.35.0.orra · 1.2 MB</p>
+      <p class="install"><code>pkg install busybox</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">Validado 2026-12-03 (busybox, echo, ls /, ls /bin, cat, pwd, uname -a, sh -c, todos exit 0) e em uso contínuo desde então</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">O pkg não instala symlinks (o extrator pula links): os applets rodam como `busybox <applet>`.</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>coreutils <span class="ver">9.5</span></h2>
+      <p class="desc">Comandos Unix single-binary — ls, echo, seq, id, df, cp, stat, touch, ln e mais.</p>
+      <p class="meta">terminal · coreutils-9.5.orra · 1.2 MB</p>
+      <p class="install"><code>pkg install coreutils</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">toolstest 39/39 no QEMU (dbg-tools.py, 2026-12-07)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Nem todos os flags exóticos foram testados; `df` sem args mostra `none` p/ `/`. O dispatch por argv0 não funciona instalado (o pkg não instala symlinks).</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>curl <span class="ver">0.1.4</span></h2>
+      <p class="desc">Cliente HTTP — baixa arquivos por HTTP (é o que o pkg usa por dentro).</p>
+      <p class="meta">internet · curl-0.1.4.orra · 0.1 MB</p>
+      <p class="install"><code>pkg install curl</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">Passo 1 do pkgtest no QEMU (baixa 40.960 B, HTTP 200) + nettest/dnstest</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Sem HTTPS, sem redirect, sem chunked.</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>display-set <span class="ver">0.1.4</span></h2>
+      <p class="desc">CLI de resolução — lista modos, mostra o atual e aplica um novo.</p>
+      <p class="meta">sistema · display-set-0.1.4.orra · 0.1 MB</p>
+      <p class="install"><code>pkg install display-set</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">dbg-resolution.py 35/35 no QEMU (aplica o modo via xstart, grava a cópia de sistema, reinicia o desktop)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-parcial">
+      <h2>display-settings <span class="ver">0.1.4</span></h2>
+      <p class="desc">Janela X de configuração do display (item 39).</p>
+      <p class="meta">sistema · display-settings-0.1.4.orra · 1.1 MB</p>
+      <p class="install"><code>pkg install display-settings</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-parcial">parcial · ver ressalva</span><br><span class="proof">PARCIAL: displaytest headless PASS 8/8 + dbg-resolution.py 35/35; a janela em si só foi validada em fumaça no Xvfb do host (480x430, 7 modos)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">O D-Bus Set em sessão logada ficou pendente do fix do login.</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>fm <span class="ver">0.1.4</span></h2>
+      <p class="desc">Gerenciador de arquivos gráfico — navega pastas e mostra tamanhos no desktop.</p>
+      <p class="meta">desktop · fm-0.1.4.orra · 1.2 MB</p>
+      <p class="install"><code>pkg install fm</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">dbg-apps.py Boot A no QEMU, 2026-12-07 (lista /bin, navega e volta; prints -A-fm-*.png)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-funcionando">
+      <h2>gb <span class="ver">0.1.4</span></h2>
+      <p class="desc">Emulador Game Boy (Peanut-GB, DMG) — gb em tela cheia no fb, gbx em janela X. Inclui a ROM de teste dmg-acid2.</p>
+      <p class="meta">jogos · gb-0.1.4.orra · 1.2 MB</p>
+      <p class="install"><code>pkg install gb</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">tests/dbg-gbgx.py v5 no QEMU, 2026-12-08 (gb roda no fb com o rosto do dmg-acid2.gb; gbx quando o display está reivindicado pelo X)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Validado só com a ROM de teste dmg-acid2.gb; jogo completo (ex.: Tobu) não foi validado.</p>
+    </article>
+    <article class="card status-bloqueado">
+      <h2>geany <span class="ver">2.1.0</span></h2>
+      <p class="desc">Editor de texto gráfico (GTK3 + Scintilla) — EM PORTE, bloqueado, sem boot provado.</p>
+      <p class="meta">desktop · geany-2.1.0.orra · 41.0 MB</p>
+      <p class="install"><code>pkg install geany</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-bloqueado">bloqueado · em porte</span><br><span class="proof">BLOQUEADO: porte pronto e validado no host (Xvfb :99, geany 2.1 abre a janela). O fix do kernel (is_kernel_pd_index até PD(kernel_end-1) + dyn_slot_alloc + vaddr_ok) já está no working tree, NÃO commitado — mas não há boot provado com o Geany após o fix. Próximo passo: rodar tests/dbg-geany.py</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Pacote incompleto p/ rodar: os dados vão p/ /home/share/geany, mas o binário (prefix /usr) procura em /usr/share/geany. Falta decidir: fix do kernel ou binário no ext2 + dados no initramfs. VTE desligado por desenho (sem terminal embutido).</p>
+    </article>
+    <article class="card status-parcial">
+      <h2>git <span class="ver">2.48.1</span></h2>
+      <p class="desc">Controle de versão — só operações locais validadas.</p>
+      <p class="meta">terminal · git-2.48.1.orra · 3.1 MB</p>
+      <p class="install"><code>pkg install git</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-parcial">parcial · ver ressalva</span><br><span class="proof">PARCIAL: init/add/commit/log/status/config validados (toolstest 39/39); clone/fetch/push (rede) NÃO validados</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-funcionando">
+      <h2>imgview <span class="ver">0.1.4</span></h2>
+      <p class="desc">Visualizador de imagens — abre PNG, inverte cores e salva BMP.</p>
+      <p class="meta">desktop · imgview-0.1.4.orra · 1.2 MB</p>
+      <p class="install"><code>pkg install imgview</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">dbg-apps.py Boot A no QEMU, 2026-12-07 (abre /wallpaper.png, inverte, salva BMP conferido no host via debugfs)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-parcial">
+      <h2>man <span class="ver">0.1.4</span></h2>
+      <p class="desc">Páginas de manual — só as páginas vendored existem.</p>
+      <p class="meta">terminal · man-0.1.4.orra · 0.9 MB</p>
+      <p class="install"><code>pkg install man</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-parcial">parcial · ver ressalva</span><br><span class="proof">PARCIAL: man ls/git-add/fm validados no toolstest; só existem as páginas vendored em man/</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Ressalva de empacotamento: o binário lê o caminho fixo /usr/share/man/man1 (initramfs) — as páginas instaladas em /home/share/man/man1 não são lidas até o man ganhar opção de caminho.</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>mixer <span class="ver">0.1.4</span></h2>
+      <p class="desc">Controle de volume do daemon de áudio — volume, mudo e lista de clientes.</p>
+      <p class="meta">multimidia · mixer-0.1.4.orra · 0.0 MB</p>
+      <p class="install"><code>pkg install mixer</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">dbg-audio.py no QEMU (mixer CTLs PASS + CLI no st: volume=100, mute=0)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-parcial">
+      <h2>nano <span class="ver">8.4</span></h2>
+      <p class="desc">Editor de texto de terminal.</p>
+      <p class="meta">terminal · nano-8.4.orra · 0.7 MB</p>
+      <p class="install"><code>pkg install nano</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-parcial">parcial · ver ressalva</span><br><span class="proof">PARCIAL: só --version validado no harness (toolstest); o editor interativo não foi testado</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-funcionando">
+      <h2>ola <span class="ver">1.0</span></h2>
+      <p class="desc">Programa de exemplo do gerenciador — imprime uma saudação e lê o arquivo de dados do pacote.</p>
+      <p class="meta">exemplo · ola-1.0.orra · 0.0 MB</p>
+      <p class="install"><code>pkg install ola</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">pkgtest 8/8 no QEMU + persistência Boot B (tests/dbg-pkg.py)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-funcionando">
+      <h2>pkg <span class="ver">0.1.4</span></h2>
+      <p class="desc">Gerenciador de pacotes do OvsbOS — install, remove, list, search, files, repo.</p>
+      <p class="meta">sistema · pkg-0.1.4.orra · 0.1 MB</p>
+      <p class="install"><code>pkg install pkg</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">pkgtest 8/8 no QEMU (install local + por nome, list, remove, reinstall) + Boot B (tests/dbg-pkg.py)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Limites honestos: sem dependências transitivas, sem checksum/assinatura, sem upgrade, só HTTP.</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>st <span class="ver">0.9.2</span></h2>
+      <p class="desc">Terminal gráfico do desktop (suckless st 0.9.2) — o terminal do OvsbOS.</p>
+      <p class="meta">terminal · st-0.9.2.orra · 2.1 MB</p>
+      <p class="install"><code>pkg install st</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">Terminal do desktop em todos os harnesses; digitação validada (ex.: dbg-input.py, echo hi no st)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-sem-prova">
+      <h2>surf <span class="ver">0.1</span></h2>
+      <p class="desc">Navegador gráfico (WebKitGTK 2.46.6) — SEM PROVA: nunca abriu janela nem carregou site.</p>
+      <p class="meta">internet · surf-0.1.orra · 205.9 MB</p>
+      <p class="install"><code>pkg install surf</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-sem-prova">sem prova</span><br><span class="proof">SEM PROVA: o binário executa (7 threads, ~166 MB RSS) mas trava no launch do WebProcess (WTF::RunLoop::create → BinarySemaphore::wait(), 2026-12-10, 2º travamento caracterizado). Nunca abriu janela nem carregou site.</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Pacote incompleto p/ rodar: só o binário surf; os processos auxiliares WebKitWebProcess/WebKitNetworkProcess (225 MB + 231 MB, na cópia webkit-kit) não cabem no limite de 256 MiB por arquivo do pkg nem no limite de 100 MB do GitHub. O .orra deste pacote (215 MB) também passa do limite do GitHub — ver DEPLOY.md (Git LFS). Sem HTTPS (item 40 [~]).</p>
+    </article>
+    <article class="card status-parcial">
+      <h2>tmux <span class="ver">3.5a</span></h2>
+      <p class="desc">Multiplexador de terminal — várias sessões e painéis num terminal só.</p>
+      <p class="meta">terminal · tmux-3.5a.orra · 1.1 MB</p>
+      <p class="install"><code>pkg install tmux</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-parcial">parcial · ver ressalva</span><br><span class="proof">CONTESTADO — revalidar: 2026-12-07 new-session -d/ls/kill-server validados (toolstest 39/39); 2026-12-10 a regressão reproduziu hang do tmux 2x, determinístico (~1506 s e ~1508 s)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+      <p class="notes">Attach interativo (teclado no pane) nunca foi validado.</p>
+    </article>
+    <article class="card status-funcionando">
+      <h2>vidplay <span class="ver">0.1.4</span></h2>
+      <p class="desc">Tocador de vídeo ORRV com áudio.</p>
+      <p class="meta">multimidia · vidplay-0.1.4.orra · 1.1 MB</p>
+      <p class="install"><code>pkg install vidplay</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">dbg-apps.py Boot A no QEMU, 2026-12-07 (toca /video/test.ovv + /video/test.wav, frames mudam no fb e áudio no WAV do host)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-funcionando">
+      <h2>wavplay <span class="ver">0.1.4</span></h2>
+      <p class="desc">Tocador de áudio WAV pelo daemon de áudio (audiod).</p>
+      <p class="meta">multimidia · wavplay-0.1.4.orra · 0.0 MB</p>
+      <p class="install"><code>pkg install wavplay</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">dbg-apps.py Boot A no QEMU, 2026-12-07 (melodia 44,1 kHz com resample p/ 48 kHz; prints -A-wav*.png)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    <article class="card status-funcionando">
+      <h2>web <span class="ver">0.1.4</span></h2>
+      <p class="desc">Navegador de texto — abre páginas HTTP simples e segue links com as teclas 1-9.</p>
+      <p class="meta">internet · web-0.1.4.orra · 1.2 MB</p>
+      <p class="install"><code>pkg install web</code></p>
+      <ul class="status">
+        <li><strong>OVSB OS:</strong> <span class="badge st-funcionando">testado · funcionando</span><br><span class="proof">dbg-apps.py Boot A no QEMU, 2026-12-07 (busca http://orra.test:18081/, segue o link [1] p/ /pagina2)</span></li>
+        <li><strong>TipOS:</strong> <span class="badge st-nao-testado">não testado</span><br><span class="proof">Não testado no TipOS.</span></li>
+      </ul>
+    </article>
+    </div>
+  </section>
+
+  <section class="repo">
+    <h2>Repositório</h2>
+    <p>O índice que o <code>pkg</code> lê é o arquivo <code>INDEX</code> (uma linha por pacote: <code>nome versão arquivo tamanho</code>). O <code>index.json</code> tem os mesmos dados com status e prova, para ferramentas e para este site. O formato do pacote <code>.orra</code> é o do item 22: tar ustar sem compressão, primeira entrada <code>PKGINFO</code> (<code>name=</code>, <code>version=</code>, <code>desc=</code> + campos opcionais de status). Detalhes em <code>FORMAT.md</code> no repositório.</p>
+    <p>Repositório: <a href="https://github.com/Bugs-Appettit-inc/ovsb-apps">github.com/Bugs-Appettit-inc/ovsb-apps</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>OvsbOS — sistema próprio, kernel em Rust. Loja de apps, primeira versão (2026-12-13). Lista provisória: os status finais estão sendo levantados e esta página é atualizada a cada correção.</p>
+</footer>
+</body>
+</html>
