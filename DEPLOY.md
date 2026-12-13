@@ -38,9 +38,12 @@ https://github.com/settings/keys (a chave da VM está em
    https://bugs-appettit-inc.github.io/ovsb-apps/
    (pode levar alguns minutos na primeira vez).
 
-Atenção: o GitHub Pages serve o site por **HTTPS** — o `pkg` do OVSB
-não fala HTTPS. O Pages é só para navegar no site pelo navegador; a
-instalação de pacotes continua sendo por HTTP local (ver README.md).
+Atenção: o GitHub Pages serve o site por **HTTPS** — e o `pkg` do
+OVSB ainda só fala HTTP. O Pages é o repositório público de onde o
+`pkg` baixa os pacotes de dentro do OVSB (pela internet, tethering),
+mas o download direto só funciona quando o `pkg` ganhar suporte a
+HTTPS/TLS. Até lá, a instalação que funciona é por HTTP local
+(teste no QEMU, ver README.md).
 
 ## 4. O caso do `surf-0.1.orra` (215 MB — fora do git)
 

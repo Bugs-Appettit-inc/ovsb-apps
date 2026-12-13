@@ -10,8 +10,23 @@ Repositório de pacotes `.orra` + site estático da loja de apps do
 
 ## Como instalar um app (de dentro do OvsbOS)
 
-O `pkg` só fala HTTP. Sirva este repositório por HTTP no PC host e
-aponte o `pkg` para ele (o guest alcança o host pelo gateway slirp
+O repositório público é o GitHub Pages
+(https://bugs-appettit-inc.github.io/ovsb-apps/). De dentro do
+OvsbOS, com internet pelo tethering do celular, o `pkg` baixa os
+pacotes de lá:
+
+```sh
+# dentro do OvsbOS, no terminal:
+pkg repo https://bugs-appettit-inc.github.io/ovsb-apps/
+pkg search fm
+pkg install fm
+```
+
+**Pendência (gap):** o `pkg` hoje só fala HTTP e o GitHub Pages é
+HTTPS — o download direto do Pages só funciona quando o `pkg`
+ganhar suporte a HTTPS/TLS. Até lá, o caminho que funciona é o de
+teste no QEMU: servir este repositório por HTTP no PC host e
+apontar o `pkg` para ele (o guest alcança o host pelo gateway slirp
 `10.0.2.2`):
 
 ```sh
@@ -20,7 +35,6 @@ python3 -m http.server 18081
 
 # dentro do OvsbOS, no terminal:
 pkg repo http://10.0.2.2:18081/
-pkg search fm
 pkg install fm
 ```
 

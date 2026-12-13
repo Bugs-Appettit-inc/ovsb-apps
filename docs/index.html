@@ -24,15 +24,12 @@
   <p>Os apps portados para o OvsbOS, instaláveis de dentro do sistema. 23 pacotes na primeira versão.</p>
 
   <h2 id="como-instalar">Como instalar (de dentro do OvsbOS)</h2>
-  <p>O gerenciador é o <code>pkg</code> (item 22 do OvsbOS). Ele só fala HTTP — sem HTTPS no sistema ainda. Para instalar, sirva este repositório por HTTP no PC host e aponte o <code>pkg</code> para ele:</p>
-  <pre><code># no PC host, dentro da pasta do repositório:
-python3 -m http.server 18081
-
-# dentro do OvsbOS, no terminal:
-pkg repo http://10.0.2.2:18081/
+  <p>O gerenciador é o <code>pkg</code> (item 22 do OvsbOS). O repositório público é este site no GitHub Pages — de dentro do OvsbOS, com internet pelo tethering do celular, o <code>pkg</code> baixa os pacotes daqui:</p>
+  <pre><code># dentro do OvsbOS, no terminal:
+pkg repo https://bugs-appettit-inc.github.io/ovsb-apps/
 pkg search nome-do-app
 pkg install nome-do-app</code></pre>
-  <p>Também dá para instalar um pacote direto por URL ou arquivo: <code>pkg install http://10.0.2.2:18081/st-0.9.2.orra</code>. Desinstalar: <code>pkg remove nome-do-app</code>. Ver instalados: <code>pkg list</code>.</p>
+  <p><strong>Pendência:</strong> o <code>pkg</code> hoje só fala HTTP e o GitHub Pages é HTTPS — o download direto do Pages só funciona quando o <code>pkg</code> ganhar suporte a HTTPS. Por enquanto, o caminho que funciona é servir este repositório por HTTP no PC host (teste no QEMU) e apontar o <code>pkg</code> para ele: <code>pkg repo http://10.0.2.2:18081/</code> com <code>python3 -m http.server 18081</code> na pasta do repositório. Também dá para instalar um pacote direto por URL ou arquivo: <code>pkg install http://10.0.2.2:18081/st-0.9.2.orra</code>. Desinstalar: <code>pkg remove nome-do-app</code>. Ver instalados: <code>pkg list</code>.</p>
 
   <p>Só marcamos “testado · funcionando” com prova. Sem prova, é “não testado”, “sem prova”, “parcial” ou “bloqueado” — a ressalva tá na tabela.</p>
 
