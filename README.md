@@ -49,7 +49,7 @@ só um wrapper pro `st`) ficam fora da loja.
 
 1. Edita `packages.yaml` (nome, versão, descrição, status, prova).
 2. Roda `python3 tools/build.py` — regenera os `.orra`, o `INDEX`
-   e o `site/index.html`.
+   e o `docs/index.html`.
 3. Confere o diff e commita.
 
 O build só lê os binários de `~/workspace/ovsbk-orra/` — nunca apaga

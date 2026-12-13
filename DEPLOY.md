@@ -31,8 +31,9 @@ https://github.com/settings/keys (a chave da VM está em
 
 1. No repo, **Settings → Pages**.
 2. **Source:** `Deploy from a branch`.
-3. **Branch:** `main`, pasta `/site` (o site é estático em `site/`,
-   sem build — `index.html` + `style.css`).
+3. **Branch:** `main`, pasta `/docs` (o site é estático em `docs/`,
+   sem build — `index.html` + `style.css`). O Pages só serve a raiz
+   ou `/docs` — por isso o site vive em `docs/` e não em `site/`.
 4. Salvar. O site fica em
    https://bugs-appettit-inc.github.io/ovsb-apps/
    (pode levar alguns minutos na primeira vez).

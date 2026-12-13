@@ -4,7 +4,7 @@
 Lê packages.yaml (fonte da verdade) e gera tudo em ~/workspace/ovsb-apps:
     packages/<nome>-<versao>.orra
     INDEX            (formato do `pkg`, item 22: nome versao arquivo tamanho)
-    site/index.html  (a partir de site/template.html)
+    docs/index.html  (a partir de docs/template.html)
 
 Formato .orra: idêntico ao tools/mkpkg.py do OvsbOs — tar ustar SEM
 compressão, primeira entrada PKGINFO. O PKGINFO ganha campos OPCIONAIS
@@ -15,9 +15,11 @@ pkginfo_field só procura name= e version= — então nada quebra):
     proof-ovsb=    texto curto da prova (ou do bloqueador)
 Limite do `pkg`: PKGINFO < 2048 bytes — o build falha se passar.
 
-Uso: python3 tools/build.py [--only nome] [--skip-big]
+Uso: python3 tools/build.py [--only nome] [--skip-big] [--site-only]
   --skip-big pula pacotes acima de 100 MB (o surf: não cabe no GitHub
   sem Git LFS — ver DEPLOY.md). Por padrão ele é montado também.
+  --site-only só regenera INDEX + docs/index.html a partir dos .orra
+  já montados (não remonta nenhum pacote).
 """
 
 import io
@@ -31,7 +33,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORRA_DIR = os.path.join(HERE, "packages")
-SITE_DIR = os.path.join(HERE, "site")
+SITE_DIR = os.path.join(HERE, "docs")
 
 STATUS_LABEL = {
     "funcionando": "testado · funcionando",
@@ -130,23 +132,21 @@ def build_one(pkg, stage_root):
 def render_site(meta, entries):
     with open(os.path.join(SITE_DIR, "template.html")) as f:
         tpl = f.read()
-    cards = []
+    rows = []
     for e in entries:
         so = e["status_ovsb"]
         st = e["status_tipos"]
-        notes = (f'\n      <p class="notes">{e["notes"]}</p>'
+        notes = (f'<span class="notes">{e["notes"]}</span>'
                  if e["notes"] else "")
-        cards.append(f"""    <article class="card status-{so}">
-      <h2>{e["name"]} <span class="ver">{e["version"]}</span></h2>
-      <p class="desc">{e["desc"]}</p>
-      <p class="meta">{e["category"]} · {e["file"]} · {e["size"] / 1048576:.1f} MB</p>
-      <p class="install"><code>pkg install {e["name"]}</code></p>
-      <ul class="status">
-        <li><strong>OVSB OS:</strong> <span class="badge st-{so}">{STATUS_LABEL[so]}</span><br><span class="proof">{e["proof_ovsb"]}</span></li>
-        <li><strong>TipOS:</strong> <span class="badge st-{st}">{STATUS_LABEL[st]}</span><br><span class="proof">{e["proof_tipos"]}</span></li>
-      </ul>{notes}
-    </article>""")
-    html = tpl.replace("<!--PACKAGES-->", "\n".join(cards))
+        rows.append(f"""      <tr>
+        <td><strong>{e["name"]}</strong><br><span class="meta">{e["category"]} · {e["file"]} · {e["size"] / 1048576:.1f} MB</span></td>
+        <td>{e["version"]}</td>
+        <td>{e["desc"]}{notes}</td>
+        <td><strong>{STATUS_LABEL[so]}</strong><br><span class="proof">{e["proof_ovsb"]}</span></td>
+        <td><strong>{STATUS_LABEL[st]}</strong><br><span class="proof">{e["proof_tipos"]}</span></td>
+        <td><code>pkg install {e["name"]}</code></td>
+      </tr>""")
+    html = tpl.replace("<!--PACKAGES-->", "\n".join(rows))
     html = html.replace("{{N_PACKAGES}}", str(len(entries)))
     html = html.replace("{{REPO_URL}}", meta.get("repo_url_pages", ""))
     with open(os.path.join(SITE_DIR, "index.html"), "w") as f:
@@ -163,6 +163,39 @@ def main():
         skip_big = True
     with open(os.path.join(HERE, "packages.yaml")) as f:
         meta = yaml.safe_load(f)
+    if "--site-only" in args:
+        # Só regenera INDEX + site a partir dos .orra já montados.
+        entries = []
+        index_lines = []
+        for pkg in meta["packages"]:
+            outname = f"{pkg['name']}-{pkg['version']}.orra"
+            outpath = os.path.join(ORRA_DIR, outname)
+            if not os.path.exists(outpath):
+                print(f"site-only: falta {outname} — rode o build completo")
+                return 1
+            size = os.path.getsize(outpath)
+            entries.append({
+                "name": pkg["name"],
+                "version": str(pkg["version"]),
+                "desc": pkg["desc"],
+                "category": pkg.get("category", ""),
+                "file": outname,
+                "size": size,
+                "status_ovsb": pkg["status_ovsb"],
+                "status_tipos": pkg["status_tipos"],
+                "proof_ovsb": pkg["proof_ovsb"],
+                "proof_tipos": "Não testado no TipOS.",
+                "notes": pkg.get("notes", ""),
+            })
+            index_lines.append(
+                f"{pkg['name']} {pkg['version']} {outname} {size}")
+        entries.sort(key=lambda e: e["name"])
+        index_lines.sort()
+        with open(os.path.join(HERE, "INDEX"), "w") as f:
+            f.write("\n".join(index_lines) + "\n")
+        render_site(meta, entries)
+        print(f"INDEX + docs/index.html gerados ({len(entries)} pacotes)")
+        return 0
     os.makedirs(ORRA_DIR, exist_ok=True)
     entries = []
     index_lines = []
@@ -197,7 +230,7 @@ def main():
     with open(os.path.join(HERE, "INDEX"), "w") as f:
         f.write("\n".join(index_lines) + "\n")
     render_site(meta, entries)
-    print(f"INDEX + site/index.html gerados ({len(entries)} pacotes)")
+    print(f"INDEX + docs/index.html gerados ({len(entries)} pacotes)")
     return 0
 
 
