@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""build.py — monta os pacotes .orra, o INDEX, o index.json e o site.
+"""build.py — monta os pacotes .orra, o INDEX e o site.
 
 Lê packages.yaml (fonte da verdade) e gera tudo em ~/workspace/ovsb-apps:
     packages/<nome>-<versao>.orra
     INDEX            (formato do `pkg`, item 22: nome versao arquivo tamanho)
-    index.json       (mesmos dados + status/prova, p/ o site e ferramentas)
     site/index.html  (a partir de site/template.html)
 
 Formato .orra: idêntico ao tools/mkpkg.py do OvsbOs — tar ustar SEM
@@ -21,9 +20,7 @@ Uso: python3 tools/build.py [--only nome] [--skip-big]
   sem Git LFS — ver DEPLOY.md). Por padrão ele é montado também.
 """
 
-import hashlib
 import io
-import json
 import os
 import shutil
 import sys
@@ -50,7 +47,6 @@ def build_one(pkg, stage_root):
     version = str(pkg["version"])
     stage = os.path.join(stage_root, name)
     os.makedirs(stage, exist_ok=True)
-    sources = []  # (origem, sha256, tamanho) p/ rastreabilidade
     for f in pkg.get("files", []):
         if "srcdir" in f:
             for root, dirs, names in os.walk(f["srcdir"]):
@@ -69,8 +65,6 @@ def build_one(pkg, stage_root):
                     os.makedirs(os.path.dirname(dst), exist_ok=True)
                     shutil.copyfile(full, dst)
                     os.chmod(dst, 0o644)
-                    sources.append((full, sha256_file(full),
-                                    os.path.getsize(full)))
         elif "text" in f:
             dst = os.path.join(stage, f["dst"])
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -82,8 +76,6 @@ def build_one(pkg, stage_root):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(f["src"], dst)
             os.chmod(dst, int(f.get("mode", "0644"), 8))
-            sources.append((f["src"], sha256_file(f["src"]),
-                            os.path.getsize(f["src"])))
 
     pkginfo_lines = [
         f"name={name}",
@@ -127,23 +119,12 @@ def build_one(pkg, stage_root):
         "category": pkg.get("category", ""),
         "file": outname,
         "size": size,
-        "sha256": sha256_file(outpath),
         "status_ovsb": pkg["status_ovsb"],
         "status_tipos": pkg["status_tipos"],
         "proof_ovsb": pkg["proof_ovsb"],
         "proof_tipos": "Não testado no TipOS.",
         "notes": pkg.get("notes", ""),
-        "sources": [{"path": p, "sha256": h, "size": s}
-                    for p, h, s in sources],
     }
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def render_site(meta, entries):
@@ -215,14 +196,8 @@ def main():
             os.unlink(os.path.join(ORRA_DIR, fn))
     with open(os.path.join(HERE, "INDEX"), "w") as f:
         f.write("\n".join(index_lines) + "\n")
-    with open(os.path.join(HERE, "index.json"), "w") as f:
-        json.dump({"repo": "ovsb-apps",
-                   "packages": entries}, f, indent=2,
-                  ensure_ascii=False)
-        f.write("\n")
     render_site(meta, entries)
-    print(f"INDEX + index.json + site/index.html gerados "
-          f"({len(entries)} pacotes)")
+    print(f"INDEX + site/index.html gerados ({len(entries)} pacotes)")
     return 0
 
 

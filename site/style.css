@@ -24,8 +24,7 @@ h2 { color: #1d2b3a; border-bottom: 2px solid #f0b429; padding-bottom: 0.25rem; 
 code { background: #e8e2d4; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.92em; }
 pre { background: #1d2b3a; color: #f4f1ea; padding: 1rem; border-radius: 8px; overflow-x: auto; }
 pre code { background: none; padding: 0; color: inherit; }
-.honesty { background: #fff8e1; border-left: 4px solid #f0b429; padding: 0.25rem 1rem; border-radius: 0 8px 8px 0; }
-.honesty h2 { border-bottom: none; }
+.honesty-note { background: #fff8e1; border-left: 4px solid #f0b429; padding: 0.5rem 1rem; border-radius: 0 8px 8px 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
 .card {
   background: #fff;

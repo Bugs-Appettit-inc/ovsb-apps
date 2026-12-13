@@ -32,10 +32,7 @@ pkg install nome-do-app</code></pre>
     <p>Também dá para instalar um pacote direto por URL ou arquivo: <code>pkg install http://10.0.2.2:18081/st-0.9.2.orra</code>. Desinstalar: <code>pkg remove nome-do-app</code>. Ver instalados: <code>pkg list</code>.</p>
   </section>
 
-  <section class="honesty">
-    <h2>Regra de honestidade</h2>
-    <p>Nenhum app aqui é marcado como “funcionando” sem teste. <strong>“Testado · funcionando”</strong> só aparece quando o app rodou de verdade no sistema indicado, com a prova ao lado. <strong>“Parcial”</strong> é parte provada e parte não — ou prova antiga contestada por uma regressão depois; a ressalva está escrita no cartão. Sem prova, o status é <strong>“sem prova”</strong> ou <strong>“não testado”</strong> — e <strong>“bloqueado”</strong> quando o porte está pronto mas travado em algo concreto. O TipOS está como “não testado” em tudo até alguém testar de verdade lá.</p>
-  </section>
+  <p class="honesty-note">Só marcamos “testado · funcionando” com prova. Sem prova, é “não testado”, “sem prova”, “parcial” ou “bloqueado” — a ressalva tá no cartão.</p>
 
   <section class="apps">
     <h2>Apps</h2>
@@ -287,13 +284,13 @@ pkg install nome-do-app</code></pre>
 
   <section class="repo">
     <h2>Repositório</h2>
-    <p>O índice que o <code>pkg</code> lê é o arquivo <code>INDEX</code> (uma linha por pacote: <code>nome versão arquivo tamanho</code>). O <code>index.json</code> tem os mesmos dados com status e prova, para ferramentas e para este site. O formato do pacote <code>.orra</code> é o do item 22: tar ustar sem compressão, primeira entrada <code>PKGINFO</code> (<code>name=</code>, <code>version=</code>, <code>desc=</code> + campos opcionais de status). Detalhes em <code>FORMAT.md</code> no repositório.</p>
+    <p>O índice que o <code>pkg</code> lê é o arquivo <code>INDEX</code> (uma linha por pacote: <code>nome versão arquivo tamanho</code>). O formato do pacote <code>.orra</code> é o do item 22: tar ustar sem compressão, primeira entrada <code>PKGINFO</code> (<code>name=</code>, <code>version=</code>, <code>desc=</code> + campos opcionais de status). Detalhes em <code>FORMAT.md</code> no repositório.</p>
     <p>Repositório: <a href="https://github.com/Bugs-Appettit-inc/ovsb-apps">github.com/Bugs-Appettit-inc/ovsb-apps</a></p>
   </section>
 </main>
 
 <footer>
-  <p>OvsbOS — sistema próprio, kernel em Rust. Loja de apps, primeira versão (2026-12-13). Lista provisória: os status finais estão sendo levantados e esta página é atualizada a cada correção.</p>
+  <p>OvsbOS — sistema próprio, kernel em Rust. Loja de apps, primeira versão (2026-12-13).</p>
 </footer>
 </body>
 </html>

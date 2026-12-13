@@ -3,7 +3,6 @@
 # Um item por pacote. `tools/build.py` lê este arquivo e gera:
 #   packages/<nome>-<versao>.orra   (formato .orra do item 22)
 #   INDEX                            (índice do `pkg`, formato do item 22)
-#   index.json                       (mesmos dados + status, p/ o site)
 #   site/index.html                  (site estático, gerado)
 #
 # REGRA DE HONESTIDADE (não negociar): status "funcionando" só com

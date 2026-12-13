@@ -6,7 +6,6 @@ Repositório de pacotes `.orra` + site estático da loja de apps do
 - **Site (GitHub Pages):** https://bugs-appettit-inc.github.io/ovsb-apps/
 - **Pacotes:** `packages/` (formato `.orra`, ver `FORMAT.md`)
 - **Índice do `pkg`:** `INDEX` (uma linha por pacote)
-- **Índice com status:** `index.json`
 - **Fonte da verdade:** `packages.yaml` — edita ele e roda o build.
 
 ## Como instalar um app (de dentro do OvsbOS)
@@ -49,8 +48,8 @@ só um wrapper pro `st`) ficam fora da loja.
 ## Como atualizar a loja
 
 1. Edita `packages.yaml` (nome, versão, descrição, status, prova).
-2. Roda `python3 tools/build.py` — regenera os `.orra`, o `INDEX`,
-   o `index.json` e o `site/index.html`.
+2. Roda `python3 tools/build.py` — regenera os `.orra`, o `INDEX`
+   e o `site/index.html`.
 3. Confere o diff e commita.
 
 O build só lê os binários de `~/workspace/ovsbk-orra/` — nunca apaga

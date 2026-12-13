@@ -71,12 +71,6 @@ faz `sscanf` de 4 campos e ignora linhas malformadas silenciosamente.
 Na instalação por nome, o `pkg` confere o tamanho do arquivo baixado
 contra o INDEX — se divergir, aborta.
 
-## `index.json` (só para o site e ferramentas — o `pkg` não lê)
-
-Mesmos pacotes do INDEX, em JSON, com descrição, categoria, status
-por sistema, prova, notas e SHA-256 de cada `.orra` e de cada fonte.
-Gerado por `tools/build.py` a partir de `packages.yaml`.
-
 ## Gaps conhecidos do formato (decisão pendente — não inventado aqui)
 
 O INDEX atual **não descreve dependências, não tem checksum/assinatura
