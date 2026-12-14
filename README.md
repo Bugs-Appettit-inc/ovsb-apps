@@ -99,3 +99,7 @@ Outros limites conhecidos, sem maquiagem:
 
 Ver `DEPLOY.md` (criar o repo no GitHub, push quando o SSH voltar,
 ligar o GitHub Pages).
+
+## Licença
+
+GPLv3 — ver `LICENSE`. Quem mexer e distribuir tem que abrir o código também.
